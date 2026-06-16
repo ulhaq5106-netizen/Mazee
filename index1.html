@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ScienceBoy | Kinematics Quiz — Grade 9</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg:      #050a14;
+    --surface: #0b1526;
+    --panel:   #0f1e35;
+    --border:  #1a3355;
+    --accent:  #00c8ff;
+    --gold:    #ffc845;
+    --danger:  #ff3c5a;
+    --success: #00e5a0;
+    --warn:    #ff8c00;
+    --text:    #e0f0ff;
+    --muted:   #6a8cad;
+    --glow:    0 0 18px rgba(0,200,255,.35);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden}
+  #particles{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.4}
+  .screen{position:relative;z-index:1}
+
+  /* ── WELCOME ── */
+  #welcomeScreen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px}
+  .logo-badge{font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:4px;color:var(--accent);border:1px solid var(--accent);padding:6px 14px;border-radius:3px;margin-bottom:24px;box-shadow:var(--glow)}
+  .main-title{font-family:'Orbitron',sans-serif;font-size:clamp(26px,6vw,54px);font-weight:900;text-align:center;line-height:1.1;background:linear-gradient(135deg,#fff 30%,var(--accent) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px}
+  .sub-title{font-family:'Orbitron',sans-serif;font-size:clamp(13px,3vw,18px);color:var(--gold);text-align:center;letter-spacing:2px;margin-bottom:40px}
+  .form-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:36px 32px;width:100%;max-width:460px;box-shadow:0 8px 40px rgba(0,0,0,.6)}
+  .field-group{margin-bottom:20px}
+  .field-group label{display:block;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;font-weight:600}
+  .field-group input{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:12px 16px;border-radius:8px;font-size:15px;font-family:'Inter',sans-serif;outline:none;transition:border-color .2s,box-shadow .2s}
+  .field-group input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,200,255,.12)}
+  .rules-box{background:rgba(0,200,255,.05);border:1px solid rgba(0,200,255,.2);border-radius:10px;padding:16px;margin-bottom:24px;font-size:13px;line-height:1.7;color:var(--muted)}
+  .rules-box strong{color:var(--accent)}
+  .btn-start{width:100%;background:linear-gradient(135deg,#0090cc,var(--accent));color:#000;font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700;letter-spacing:2px;padding:16px;border:none;border-radius:10px;cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 20px rgba(0,200,255,.4)}
+  .btn-start:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,200,255,.55)}
+  .btn-start:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+  /* ── ANTI-TAB ── */
+  #antiTabBanner{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.97);align-items:center;justify-content:center;flex-direction:column;gap:16px;text-align:center;padding:32px}
+  #antiTabBanner.show{display:flex}
+  .anti-icon{font-size:60px}
+  .anti-title{font-family:'Orbitron',sans-serif;font-size:clamp(18px,4vw,28px);color:var(--danger);font-weight:800}
+  .anti-msg{color:var(--muted);font-size:15px;max-width:420px;line-height:1.6}
+  .anti-count{font-family:'JetBrains Mono',monospace;font-size:18px;color:var(--warn);margin-top:8px}
+  .btn-return{margin-top:8px;background:var(--danger);color:#fff;font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;padding:14px 32px;border:none;border-radius:8px;cursor:pointer}
+
+  /* ── QUIZ ── */
+  #quizScreen{display:none;min-height:100vh;padding:0 0 60px}
+  .top-bar{position:sticky;top:0;z-index:50;background:rgba(5,10,20,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .student-info-bar{display:flex;flex-direction:column;flex:1;min-width:120px}
+  .student-info-bar .s-name{font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;color:var(--accent)}
+  .student-info-bar .s-roll{font-size:11px;color:var(--muted);letter-spacing:1px}
+  .timer-display{font-family:'JetBrains Mono',monospace;font-size:clamp(20px,4vw,28px);font-weight:600;color:var(--gold);min-width:90px;text-align:center;text-shadow:0 0 12px rgba(255,200,69,.5);transition:color .3s}
+  .timer-display.danger{color:var(--danger);text-shadow:0 0 12px rgba(255,60,90,.7);animation:pulse .6s infinite alternate}
+  @keyframes pulse{from{opacity:1}to{opacity:.5}}
+  .q-counter{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--muted);white-space:nowrap}
+  .q-counter span{color:var(--text);font-weight:600}
+  .progress-wrap{height:3px;background:var(--border)}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--success));transition:width .4s ease;box-shadow:0 0 8px rgba(0,229,160,.5)}
+  .quiz-body{padding:28px 20px 20px;max-width:760px;margin:0 auto}
+  .q-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:28px 24px 24px;margin-bottom:24px;box-shadow:0 4px 24px rgba(0,0,0,.4);animation:fadeIn .3s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .q-number{font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:3px;color:var(--accent);margin-bottom:12px;text-transform:uppercase}
+  .q-text{font-size:clamp(15px,3vw,17px);font-weight:500;line-height:1.65;margin-bottom:22px;color:var(--text)}
+  .options-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:500px){.options-grid{grid-template-columns:1fr}}
+  .opt-btn{background:var(--surface);border:1.5px solid var(--border);color:var(--text);padding:13px 16px;border-radius:10px;font-size:14px;font-family:'Inter',sans-serif;text-align:left;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:10px;line-height:1.45}
+  .opt-btn:hover:not(.selected){border-color:var(--accent);background:rgba(0,200,255,.07);transform:translateX(3px)}
+  .opt-btn .opt-letter{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--accent);min-width:22px;height:22px;border:1px solid currentColor;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .opt-btn.selected{border-color:var(--accent);background:rgba(0,200,255,.12)}
+  .nav-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .btn-nav{background:transparent;border:1.5px solid var(--border);color:var(--text);font-family:'Orbitron',sans-serif;font-size:11px;font-weight:600;letter-spacing:1.5px;padding:11px 22px;border-radius:8px;cursor:pointer;transition:all .2s}
+  .btn-nav:hover{border-color:var(--accent);color:var(--accent)}
+  .btn-submit{background:linear-gradient(135deg,var(--success),#00b07a);color:#000;border:none;font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;padding:12px 26px;border-radius:8px;cursor:pointer;box-shadow:0 0 18px rgba(0,229,160,.35);transition:transform .15s,box-shadow .15s}
+  .btn-submit:hover{transform:translateY(-2px);box-shadow:0 4px 22px rgba(0,229,160,.55)}
+  .palette-section{max-width:760px;margin:0 auto 24px;padding:0 20px}
+  .palette-title{font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:2px;color:var(--muted);margin-bottom:10px;text-transform:uppercase}
+  .palette-grid{display:flex;flex-wrap:wrap;gap:6px}
+  .pal-btn{width:36px;height:36px;border-radius:6px;border:1.5px solid var(--border);background:var(--surface);color:var(--muted);font-size:11px;font-family:'JetBrains Mono',monospace;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;font-weight:600}
+  .pal-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(0,200,255,.1)}
+  .pal-btn.answered{border-color:var(--success);color:var(--success);background:rgba(0,229,160,.08)}
+
+  /* ── RESULT ── */
+  #resultScreen{display:none;min-height:100vh;padding:40px 20px 60px}
+  .result-header{text-align:center;margin-bottom:40px}
+  .result-label{font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:4px;color:var(--accent);margin-bottom:14px}
+  .result-name{font-family:'Orbitron',sans-serif;font-size:clamp(20px,5vw,36px);font-weight:900;margin-bottom:4px}
+  .result-roll{font-size:14px;color:var(--muted);letter-spacing:2px;margin-bottom:28px}
+  .score-ring-wrap{display:flex;justify-content:center;margin-bottom:36px}
+  .score-ring{position:relative;width:160px;height:160px}
+  .score-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .score-ring circle{fill:none;stroke-width:10;stroke-linecap:round}
+  .ring-bg{stroke:var(--border)}
+  .ring-val{stroke:var(--accent);transition:stroke-dashoffset 1.2s ease}
+  .ring-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  .ring-pct{font-family:'Orbitron',sans-serif;font-size:30px;font-weight:900;line-height:1}
+  .ring-lbl{font-size:10px;color:var(--muted);letter-spacing:2px}
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;max-width:640px;margin:0 auto 36px}
+  .stat-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px 16px;text-align:center}
+  .stat-val{font-family:'Orbitron',sans-serif;font-size:26px;font-weight:800;margin-bottom:4px}
+  .stat-val.green{color:var(--success)}.stat-val.red{color:var(--danger)}.stat-val.blue{color:var(--accent)}.stat-val.gold{color:var(--gold)}
+  .stat-lbl{font-size:11px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase}
+  .grade-badge{text-align:center;margin-bottom:36px}
+  .grade-pill{display:inline-block;font-family:'Orbitron',sans-serif;font-size:18px;font-weight:800;padding:10px 32px;border-radius:50px;letter-spacing:3px}
+  .grade-A{background:rgba(0,229,160,.15);color:var(--success);border:2px solid var(--success)}
+  .grade-B{background:rgba(0,200,255,.15);color:var(--accent);border:2px solid var(--accent)}
+  .grade-C{background:rgba(255,200,69,.12);color:var(--gold);border:2px solid var(--gold)}
+  .grade-D{background:rgba(255,140,0,.12);color:var(--warn);border:2px solid var(--warn)}
+  .grade-F{background:rgba(255,60,90,.12);color:var(--danger);border:2px solid var(--danger)}
+  .section-title{font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:16px;text-align:center}
+  .leaderboard{max-width:640px;margin:0 auto 40px}
+  .lb-row{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:8px;transition:border-color .2s}
+  .lb-row.current{border-color:var(--accent);background:rgba(0,200,255,.06)}
+  .lb-rank{font-family:'Orbitron',sans-serif;font-size:16px;font-weight:800;min-width:32px;text-align:center}
+  .rank-1{color:#ffd700}.rank-2{color:#c0c0c0}.rank-3{color:#cd7f32}
+  .lb-name{flex:1;font-weight:600;font-size:15px}
+  .lb-roll{font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+  .lb-score{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:600;color:var(--accent)}
+  .lb-time{font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+  .lb-loading{text-align:center;color:var(--muted);font-size:14px;padding:20px;font-family:'Orbitron',sans-serif;letter-spacing:2px}
+  .firebase-badge{text-align:center;margin-bottom:20px}
+  .fb-pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--success);border:1px solid var(--success);padding:4px 12px;border-radius:20px;font-family:'JetBrains Mono',monospace}
+  .fb-dot{width:6px;height:6px;border-radius:50%;background:var(--success);animation:blink 1.2s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+  .btn-retry{display:block;margin:0 auto;background:linear-gradient(135deg,#0090cc,var(--accent));color:#000;font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;letter-spacing:2px;padding:14px 36px;border:none;border-radius:10px;cursor:pointer;box-shadow:0 4px 20px rgba(0,200,255,.4)}
+  ::-webkit-scrollbar{width:6px}
+  ::-webkit-scrollbar-track{background:var(--bg)}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+  /* toast */
+  #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--panel);border:1px solid var(--border);color:var(--text);padding:12px 24px;border-radius:10px;font-size:14px;z-index:999;transition:transform .3s;pointer-events:none;white-space:nowrap}
+  #toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+<div id="toast"></div>
+
+<!-- ════════ WELCOME ════════ -->
+<div id="welcomeScreen" class="screen">
+  <div class="logo-badge">⚡ ScienceBoy</div>
+  <div class="main-title">KINEMATICS</div>
+  <div class="sub-title">Grade 9 · 60 Questions · 45 Min</div>
+
+  <div class="form-card">
+    <div class="field-group">
+      <label>Your Full Name</label>
+      <input type="text" id="nameInput" placeholder="e.g. Ahmed Ali" maxlength="50"/>
+    </div>
+    <div class="field-group">
+      <label>Roll Number</label>
+      <input type="text" id="rollInput" placeholder="e.g. 09-A-14" maxlength="20"/>
+    </div>
+
+    <div class="rules-box">
+      <strong>⚠ Anti-Cheat System Active</strong><br/>
+      Switching tabs, minimising, or leaving the page is <strong>detected &amp; logged</strong>.
+      Three violations auto-submit your quiz. Timer: 45 minutes.<br/>
+      Results are saved to <strong>Firebase</strong> — visible on the live leaderboard.
+    </div>
+
+    <button class="btn-start" id="startBtn" onclick="startQuiz()">LAUNCH QUIZ →</button>
+    <div id="fbStatus" style="text-align:center;margin-top:14px;font-size:12px;color:var(--muted)">Connecting to Firebase…</div>
+  </div>
+</div>
+
+<!-- ════════ ANTI-TAB ════════ -->
+<div id="antiTabBanner">
+  <div class="anti-icon">🚨</div>
+  <div class="anti-title">TAB SWITCH DETECTED!</div>
+  <div class="anti-msg">Leaving the quiz window is a violation. Your activity has been logged. The timer kept running.</div>
+  <div class="anti-count" id="antiCount">Violations: 1 / 3</div>
+  <button class="btn-return" onclick="dismissAnti()">RETURN TO QUIZ</button>
+</div>
+
+<!-- ════════ QUIZ ════════ -->
+<div id="quizScreen" class="screen">
+  <div class="top-bar">
+    <div class="student-info-bar">
+      <div class="s-name" id="barName">—</div>
+      <div class="s-roll" id="barRoll">Roll: —</div>
+    </div>
+    <div class="timer-display" id="timerDisplay">45:00</div>
+    <div class="q-counter">Q <span id="qCurrent">1</span> / 60</div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+
+  <div class="quiz-body">
+    <div class="q-card" id="questionCard">
+      <div class="q-number" id="questionNumber">Question 01</div>
+      <div class="q-text" id="questionText"></div>
+      <div class="options-grid" id="optionsContainer"></div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-nav" onclick="navigate(-1)">← PREV</button>
+      <button class="btn-nav" onclick="navigate(1)">NEXT →</button>
+      <button class="btn-submit" onclick="confirmSubmit()">SUBMIT QUIZ ✓</button>
+    </div>
+  </div>
+
+  <div class="palette-section">
+    <div class="palette-title">Question Palette</div>
+    <div class="palette-grid" id="paletteGrid"></div>
+  </div>
+</div>
+
+<!-- ════════ RESULT ════════ -->
+<div id="resultScreen" class="screen">
+  <div class="result-header">
+    <div class="result-label">⚡ ScienceBoy · Kinematics Quiz</div>
+    <div class="result-name" id="resultName">—</div>
+    <div class="result-roll" id="resultRoll">Roll: —</div>
+  </div>
+
+  <div class="score-ring-wrap">
+    <div class="score-ring">
+      <svg viewBox="0 0 160 160">
+        <circle class="ring-bg" cx="80" cy="80" r="70" stroke-dasharray="440" stroke-dashoffset="0"/>
+        <circle class="ring-val" cx="80" cy="80" r="70" stroke-dasharray="440" stroke-dashoffset="440" id="ringVal"/>
+      </svg>
+      <div class="ring-text">
+        <div class="ring-pct" id="ringPct">0%</div>
+        <div class="ring-lbl">SCORE</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-val green" id="resCorrect">0</div><div class="stat-lbl">Correct</div></div>
+    <div class="stat-card"><div class="stat-val red"   id="resWrong">0</div><div class="stat-lbl">Wrong</div></div>
+    <div class="stat-card"><div class="stat-val blue"  id="resSkipped">0</div><div class="stat-lbl">Skipped</div></div>
+    <div class="stat-card"><div class="stat-val gold"  id="resTime">—</div><div class="stat-lbl">Time Used</div></div>
+  </div>
+
+  <div class="grade-badge"><div class="grade-pill" id="gradePill">—</div></div>
+
+  <div class="leaderboard">
+    <div class="section-title">🏆 Live Leaderboard</div>
+    <div class="firebase-badge"><div class="fb-pill"><div class="fb-dot"></div>Firebase Live</div></div>
+    <div id="lbContainer"><div class="lb-loading">Loading leaderboard…</div></div>
+  </div>
+
+  <button class="btn-retry" onclick="location.reload()">RETRY QUIZ</button>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+import { initializeApp }                        from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, addDoc,
+         getDocs, query, orderBy, limit }       from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+/* ══ Firebase init ══ */
+const firebaseConfig = {
+  apiKey:            "AIzaSyClVuHy29pTpbjjQ7ZbzXuKXUf51vpwKgE",
+  authDomain:        "science-boys-quiz.firebaseapp.com",
+  projectId:         "science-boys-quiz",
+  storageBucket:     "science-boys-quiz.firebasestorage.app",
+  messagingSenderId: "39375448006",
+  appId:             "1:39375448006:web:aee32e4d74dd0e00a634c7"
+};
+const app = initializeApp(firebaseConfig);
+const db  = initializeApp ? getFirestore(app) : null;
+
+document.getElementById('fbStatus').innerHTML =
+  '<span style="color:var(--success)">✓ Firebase connected</span>';
+document.getElementById('startBtn').disabled = false;
+
+/* ══════════════════════════════════
+   60 KINEMATICS QUESTIONS
+══════════════════════════════════ */
+const QUESTIONS = [
+  {q:"What is kinematics?",opts:["Study of forces causing motion","Study of motion without considering forces","Study of energy in motion","Study of gravity"],ans:1},
+  {q:"Which quantity has both magnitude and direction?",opts:["Distance","Speed","Scalar","Vector"],ans:3},
+  {q:"Distance is a ___ quantity.",opts:["Vector","Tensor","Scalar","Derived"],ans:2},
+  {q:"Displacement is defined as:",opts:["Total path length","Change in position from start to end","Speed × time","Velocity ÷ time"],ans:1},
+  {q:"SI unit of displacement is:",opts:["km","cm","m","mm"],ans:2},
+  {q:"Average speed is calculated as:",opts:["Displacement / time","Distance / time","Velocity × time","Acceleration × time"],ans:1},
+  {q:"A car travels 100 m in 10 s. Its average speed is:",opts:["100 m/s","10 m/s","1000 m/s","0.1 m/s"],ans:1},
+  {q:"Velocity is different from speed because velocity:",opts:["Is always larger","Has direction","Has no units","Is scalar"],ans:1},
+  {q:"A body moves in a circle at constant speed. Its velocity is:",opts:["Constant","Zero","Changing","Infinite"],ans:2},
+  {q:"Unit of velocity in SI system is:",opts:["m/s²","km/h","m/s","cm/s"],ans:2},
+  {q:"Acceleration is defined as rate of change of:",opts:["Distance","Displacement","Velocity","Speed"],ans:2},
+  {q:"SI unit of acceleration is:",opts:["m/s","m²/s","m/s²","km/s"],ans:2},
+  {q:"A car increases speed from 20 m/s to 60 m/s in 8 s. Its acceleration is:",opts:["5 m/s²","10 m/s²","8 m/s²","2.5 m/s²"],ans:0},
+  {q:"Negative acceleration is also called:",opts:["Velocity","Deceleration","Displacement","Inertia"],ans:1},
+  {q:"Uniform acceleration means:",opts:["Speed is constant","Acceleration changes with time","Velocity changes by equal amounts in equal time intervals","Distance covered is zero"],ans:2},
+  {q:"Which equation relates velocity, initial velocity, acceleration and time?",opts:["v = u + at","s = ut + ½at²","v² = u² + 2as","All of these"],ans:0},
+  {q:"A body starts from rest (a = 4 m/s²). Its velocity after 5 s is:",opts:["4 m/s","5 m/s","20 m/s","9 m/s"],ans:2},
+  {q:"A ball dropped from rest after 3 s (g = 10 m/s²) has velocity:",opts:["10 m/s","30 m/s","3 m/s","90 m/s"],ans:1},
+  {q:"Body starts from rest (a = 2 m/s²). Distance covered in 4 s using s = ut + ½at²:",opts:["16 m","8 m","32 m","4 m"],ans:0},
+  {q:"v² = u² + 2as. Body starts from rest, a = 5 m/s², s = 20 m. Find v:",opts:["10 m/s","√200 m/s","200 m/s","14.1 m/s"],ans:3},
+  {q:"On a distance-time graph, a horizontal straight line means:",opts:["Constant speed","Object is at rest","Uniform acceleration","Negative speed"],ans:1},
+  {q:"The slope of a displacement-time graph gives:",opts:["Acceleration","Distance","Velocity","Force"],ans:2},
+  {q:"On a velocity-time graph, the area under the curve represents:",opts:["Acceleration","Speed","Distance / displacement","Force"],ans:2},
+  {q:"The slope of a velocity-time graph gives:",opts:["Velocity","Distance","Displacement","Acceleration"],ans:3},
+  {q:"A velocity-time graph is a horizontal straight line. The body has:",opts:["Zero velocity","Uniform velocity","Uniform acceleration","Variable acceleration"],ans:1},
+  {q:"Acceleration due to gravity on Earth's surface is approximately:",opts:["9.8 m/s²","8.9 m/s²","10.8 m/s²","6.7 m/s²"],ans:0},
+  {q:"A stone thrown vertically upward — at the highest point its velocity is:",opts:["Maximum","Equal to initial","Zero","9.8 m/s"],ans:2},
+  {q:"During free fall, a body's acceleration is:",opts:["Zero","Variable","Constant (g)","Infinite"],ans:2},
+  {q:"Ball dropped from 80 m (g = 10 m/s²). Time to reach ground:",opts:["4 s","8 s","2 s","√8 s"],ans:0},
+  {q:"A body thrown upward decelerates due to:",opts:["Normal force","Friction","Gravity acting downward","Air pressure"],ans:2},
+  {q:"Relative velocity of two bodies moving in the same direction is:",opts:["Sum of velocities","Difference of velocities","Product of velocities","Always zero"],ans:1},
+  {q:"Two trains move toward each other at 60 km/h each. Their relative speed is:",opts:["0 km/h","60 km/h","120 km/h","30 km/h"],ans:2},
+  {q:"Person walks at 3 m/s on a train moving at 10 m/s same direction. Speed relative to ground:",opts:["7 m/s","13 m/s","10 m/s","3 m/s"],ans:1},
+  {q:"Frame of reference in kinematics refers to:",opts:["A type of force","A coordinate system to measure position and motion","A friction surface","An energy type"],ans:1},
+  {q:"Uniform motion means:",opts:["Equal distances in equal time intervals","Increasing speed","Constant acceleration","Force is zero"],ans:0},
+  {q:"Non-uniform motion means the body travels:",opts:["Equal distances in equal times","Unequal distances in equal times","With zero acceleration","In a straight line only"],ans:1},
+  {q:"A car moving in a circle at constant speed has:",opts:["Uniform motion","Non-uniform motion","Zero velocity","Constant direction"],ans:1},
+  {q:"Instantaneous speed is the speed at a:",opts:["Long time interval","Particular instant","Fixed distance","Constant acceleration"],ans:1},
+  {q:"Odometer in a car measures:",opts:["Velocity","Displacement","Distance","Acceleration"],ans:2},
+  {q:"Projectile motion is a combination of:",opts:["Two accelerations","Horizontal uniform motion and vertical free fall","Two free falls","Circular and linear motion"],ans:1},
+  {q:"Horizontal velocity of a projectile (no air resistance) during flight is:",opts:["Increasing","Decreasing","Zero","Constant"],ans:3},
+  {q:"At the maximum height of a projectile, vertical component of velocity is:",opts:["Maximum","Equal to horizontal","Zero","Negative"],ans:2},
+  {q:"Range of a projectile is maximum when launched at angle:",opts:["30°","45°","60°","90°"],ans:1},
+  {q:"The path followed by a projectile is called:",opts:["Circle","Hyperbola","Parabola","Ellipse"],ans:2},
+  {q:"Train starts from rest, reaches 72 km/h in 10 s. Acceleration in m/s²:",opts:["7.2 m/s²","2 m/s²","0.2 m/s²","72 m/s²"],ans:1},
+  {q:"Body moving at 20 m/s decelerates at 4 m/s². Time to stop:",opts:["5 s","10 s","80 s","4 s"],ans:0},
+  {q:"Distance in first second by freely falling body (g = 10 m/s²):",opts:["10 m","5 m","1 m","20 m"],ans:1},
+  {q:"Car: 40 km in first hour, 60 km in second hour. Average speed:",opts:["50 km/h","100 km/h","40 km/h","60 km/h"],ans:0},
+  {q:"200 m race: first finishes in 25 s, second in 40 s. Speed of first boy:",opts:["5 m/s","8 m/s","10 m/s","4 m/s"],ans:1},
+  {q:"Which instrument measures speed of a vehicle?",opts:["Barometer","Speedometer","Ammeter","Thermometer"],ans:1},
+  {q:"A body has zero acceleration. This means:",opts:["It is always at rest","It moves with uniform velocity or is at rest","It has maximum speed","It decelerates"],ans:1},
+  {q:"Which of the following is a scalar quantity?",opts:["Velocity","Displacement","Force","Speed"],ans:3},
+  {q:"When a ball is rolled up an incline, its acceleration is directed:",opts:["Upward along incline","Zero","Down the incline","Horizontal"],ans:2},
+  {q:"Which graph shows uniform acceleration?",opts:["Horizontal line on v-t graph","Straight line through origin on v-t graph","Curved line on d-t graph","Vertical line on d-t graph"],ans:1},
+  {q:"Velocity increases from 0 to 30 m/s in 6 s. Distance covered:",opts:["90 m","180 m","30 m","60 m"],ans:0},
+  {q:"Car at 25 m/s brakes to stop in 5 s. Deceleration:",opts:["5 m/s²","25 m/s²","125 m/s²","2 m/s²"],ans:0},
+  {q:"Stone dropped from tower hits ground in 4 s (g = 10 m/s²). Height of tower:",opts:["40 m","80 m","160 m","20 m"],ans:1},
+  {q:"Speed of light is approximately:",opts:["3×10⁶ m/s","3×10⁸ m/s","3×10¹⁰ m/s","3×10⁴ m/s"],ans:1},
+  {q:"In which type of motion does a body return to its starting point repeatedly?",opts:["Translatory","Oscillatory","Rotatory","Linear"],ans:1},
+  {q:"Which of the following is NOT a unit of speed?",opts:["m/s","km/h","knot","Newton"],ans:3},
+  {q:"The area under a speed-time graph gives:",opts:["Acceleration","Distance","Velocity","Power"],ans:1},
+  {q:"Body thrown vertically upward returns to start. Total displacement is:",opts:["2 × maximum height","Equal to max height","Zero","Negative"],ans:2},
+  {q:"Acceleration of a body moving with uniform velocity is:",opts:["Positive","Negative","Zero","Constant non-zero"],ans:2},
+];
+
+/* ══ STATE ══ */
+let studentName="", studentRoll="", currentQ=0;
+let answers=new Array(60).fill(null);
+let timerSecs=45*60, timerID=null;
+let violations=0, quizActive=false;
+let startTime=null, timeUsed=0;
+
+/* ══ Particles ══ */
+(function(){
+  const canvas=document.getElementById('particles');
+  const ctx=canvas.getContext('2d');
+  let W,H,pts=[];
+  function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+  function init(){resize();pts=Array.from({length:55},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.5+.5}))}
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='rgba(0,200,255,.6)';
+    for(const p of pts){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()}
+    for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<100){ctx.strokeStyle=`rgba(0,200,255,${.15*(1-d/100)})`;ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.stroke()}}
+    requestAnimationFrame(draw)
+  }
+  window.addEventListener('resize',resize);init();draw();
+})();
+
+/* ══ Toast ══ */
+function toast(msg, color='var(--text)'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.style.color=color;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+/* ══ START ══ */
+window.startQuiz=function(){
+  studentName=document.getElementById('nameInput').value.trim();
+  studentRoll=document.getElementById('rollInput').value.trim();
+  if(!studentName||!studentRoll){alert('Please enter your name and roll number.');return}
+  document.getElementById('welcomeScreen').style.display='none';
+  document.getElementById('quizScreen').style.display='block';
+  document.getElementById('barName').textContent=studentName;
+  document.getElementById('barRoll').textContent='Roll: '+studentRoll;
+  buildPalette(); showQuestion(0); startTimer(); setupAntiCheat();
+  quizActive=true; startTime=Date.now();
+};
+
+/* ══ Palette ══ */
+function buildPalette(){
+  const grid=document.getElementById('paletteGrid'); grid.innerHTML='';
+  QUESTIONS.forEach((_,i)=>{
+    const b=document.createElement('button');
+    b.className='pal-btn'; b.id=`pal-${i}`; b.textContent=i+1;
+    b.onclick=()=>{currentQ=i;showQuestion(i)};
+    grid.appendChild(b);
+  });
+}
+function updatePalette(){
+  QUESTIONS.forEach((_,i)=>{
+    const b=document.getElementById(`pal-${i}`);
+    b.className='pal-btn'+(i===currentQ?' active':'')+(answers[i]!==null?' answered':'');
+  });
+}
+
+/* ══ Show question ══ */
+function showQuestion(idx){
+  currentQ=idx;
+  const q=QUESTIONS[idx];
+  document.getElementById('questionNumber').textContent=`Question ${String(idx+1).padStart(2,'0')}`;
+  document.getElementById('questionText').textContent=q.q;
+  document.getElementById('qCurrent').textContent=idx+1;
+  document.getElementById('progressFill').style.width=((idx+1)/60*100)+'%';
+  const opts=document.getElementById('optionsContainer'); opts.innerHTML='';
+  ['A','B','C','D'].forEach((letter,oi)=>{
+    const btn=document.createElement('button');
+    btn.className='opt-btn'+(answers[idx]===oi?' selected':'');
+    btn.innerHTML=`<span class="opt-letter">${letter}</span>${q.opts[oi]}`;
+    btn.onclick=()=>{answers[idx]=oi;showQuestion(idx)};
+    opts.appendChild(btn);
+  });
+  updatePalette();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+window.navigate=function(dir){const n=currentQ+dir;if(n>=0&&n<60)showQuestion(n)};
+
+/* ══ Timer ══ */
+function startTimer(){
+  timerID=setInterval(()=>{
+    timerSecs--;
+    const m=Math.floor(timerSecs/60),s=timerSecs%60;
+    const el=document.getElementById('timerDisplay');
+    el.textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    el.classList.toggle('danger',timerSecs<=120);
+    if(timerSecs<=0){clearInterval(timerID);submitQuiz()}
+  },1000);
+}
+
+/* ══ Anti-cheat ══ */
+function setupAntiCheat(){
+  document.addEventListener('visibilitychange',()=>{if(quizActive&&document.hidden)triggerViolation()});
+  window.addEventListener('blur',()=>{if(quizActive)triggerViolation()});
+}
+function triggerViolation(){
+  if(!quizActive)return;
+  violations++;
+  document.getElementById('antiCount').textContent=`Violations: ${violations} / 3`;
+  document.getElementById('antiTabBanner').classList.add('show');
+  if(violations>=3){quizActive=false;document.getElementById('antiTabBanner').classList.remove('show');submitQuiz()}
+}
+window.dismissAnti=function(){document.getElementById('antiTabBanner').classList.remove('show')};
+
+/* ══ Submit ══ */
+window.confirmSubmit=function(){
+  const answered=answers.filter(a=>a!==null).length;
+  if(confirm(`You've answered ${answered}/60 questions.\n\nSubmit the quiz?`))submitQuiz();
+};
+
+async function submitQuiz(){
+  clearInterval(timerID); quizActive=false;
+  timeUsed=Math.floor((Date.now()-startTime)/1000);
+  let correct=0,wrong=0,skipped=0;
+  answers.forEach((a,i)=>{if(a===null)skipped++;else if(a===QUESTIONS[i].ans)correct++;else wrong++});
+  const pct=Math.round(correct/60*100);
+  let grade,gClass;
+  if(pct>=90){grade='A+';gClass='grade-A'}else if(pct>=80){grade='A';gClass='grade-A'}
+  else if(pct>=70){grade='B';gClass='grade-B'}else if(pct>=60){grade='C';gClass='grade-C'}
+  else if(pct>=50){grade='D';gClass='grade-D'}else{grade='F';gClass='grade-F'}
+  const tm=formatTime(timeUsed);
+
+  /* Save to Firebase */
+  try{
+    await addDoc(collection(db,'kinematics_results'),{
+      name:studentName, roll:studentRoll, score:correct, percent:pct,
+      wrong, skipped, violations, timeUsed, timeStr:tm,
+      grade, timestamp: new Date().toISOString(),
+      date: new Date().toLocaleDateString('en-PK')
+    });
+    toast('✓ Result saved to Firebase!','var(--success)');
+  }catch(e){
+    console.error('Firebase save error:',e);
+    toast('⚠ Could not save to Firebase','var(--warn)');
+  }
+
+  /* Show result screen */
+  document.getElementById('quizScreen').style.display='none';
+  document.getElementById('resultScreen').style.display='block';
+  document.getElementById('resultName').textContent=studentName;
+  document.getElementById('resultRoll').textContent='Roll: '+studentRoll;
+  document.getElementById('resCorrect').textContent=correct;
+  document.getElementById('resWrong').textContent=wrong;
+  document.getElementById('resSkipped').textContent=skipped;
+  document.getElementById('resTime').textContent=tm;
+  document.getElementById('ringPct').textContent=pct+'%';
+  const gPill=document.getElementById('gradePill');
+  gPill.textContent='Grade: '+grade; gPill.className='grade-pill '+gClass;
+  const circ=2*Math.PI*70;
+  const offset=circ-(pct/100)*circ;
+  setTimeout(()=>{
+    document.getElementById('ringVal').style.strokeDashoffset=offset;
+    document.getElementById('ringVal').style.stroke=pct>=70?'#00e5a0':pct>=50?'#ffc845':'#ff3c5a';
+  },100);
+
+  renderLeaderboard();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function formatTime(s){return`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
+
+/* ══ Leaderboard from Firebase ══ */
+async function renderLeaderboard(){
+  const container=document.getElementById('lbContainer');
+  try{
+    const q=query(collection(db,'kinematics_results'),orderBy('score','desc'),orderBy('timeUsed','asc'),limit(20));
+    const snap=await getDocs(q);
+    const entries=[];
+    snap.forEach(doc=>entries.push(doc.data()));
+    container.innerHTML='';
+    if(!entries.length){container.innerHTML='<p style="text-align:center;color:var(--muted);font-size:14px;">No entries yet.</p>';return}
+    entries.forEach((e,i)=>{
+      const isMe=e.name===studentName&&e.roll===studentRoll;
+      const rankLabel=i===0?'🥇':i===1?'🥈':i===2?'🥉':`#${i+1}`;
+      const rankClass=i<3?`rank-${i+1}`:'';
+      const row=document.createElement('div');
+      row.className='lb-row'+(isMe?' current':'');
+      row.innerHTML=`
+        <div class="lb-rank ${rankClass}">${rankLabel}</div>
+        <div><div class="lb-name">${e.name}</div><div class="lb-roll">${e.roll} · ${e.date||''}</div></div>
+        <div style="margin-left:auto;text-align:right">
+          <div class="lb-score">${e.score}/60</div>
+          <div class="lb-time">${e.timeStr||''}</div>
+        </div>`;
+      container.appendChild(row);
+    });
+  }catch(err){
+    container.innerHTML='<p style="text-align:center;color:var(--danger);font-size:13px;">Could not load leaderboard. Check Firestore rules.</p>';
+    console.error(err);
+  }
+}
+</script>
+</body>
+</html>
